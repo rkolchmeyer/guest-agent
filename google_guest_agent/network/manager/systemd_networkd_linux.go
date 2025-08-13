@@ -116,6 +116,10 @@ type systemdDHCPConfig struct {
 	// RoutesToNTP defines if routes to the NTP servers received from the DHCP
 	// shoud be configured/installed.
 	RoutesToNTP bool
+
+	// UseHostname indicates if the hostname recived from DHCP on this interface
+	// will be set as the system hostname.
+	UseHostname bool
 }
 
 // systemdConfig wraps the interface configuration for systemd-networkd.
@@ -536,16 +540,19 @@ func (n *systemdNetworkd) writeEthernetConfig(interfaces, ipv6Interfaces []strin
 		}
 
 		// We are only interested on DHCP offered routes on the primary nic,
-		// ignore it for the secondary ones.
+		// ignore it for the secondary ones. We are only interested in setting the
+		// hostname from the primary nic.
 		if i != 0 {
 			data.Network.DNSDefaultRoute = false
 			data.DHCPv4 = &systemdDHCPConfig{
 				RoutesToDNS: false,
 				RoutesToNTP: false,
+				UseHostname: false,
 			}
 			data.DHCPv6 = &systemdDHCPConfig{
 				RoutesToDNS: false,
 				RoutesToNTP: false,
+				UseHostname: false,
 			}
 		}
 
